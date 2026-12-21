@@ -1,0 +1,97 @@
+name: Build, Test, Push and Deploy
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  ci-cd:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Create CI environment file
+        run: |
+          cp .env.example .env
+          sed -i 's/replace-with-a-strong-password/ci-database-password/' .env
+          sed -i 's/replace-with-a-long-random-secret/ci-flask-secret-key/' .env
+
+      - name: Build and start the three Docker services
+        run: docker compose up -d --build --wait
+
+      - name: Show running containers
+        run: docker compose ps
+
+      - name: Install Selenium test dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run automated Selenium tests
+        env:
+          SELENIUM_BASE_URL: http://localhost:5000
+          SELENIUM_BROWSER: chrome
+          SELENIUM_HEADLESS: "1"
+        run: pytest -v --html=reports/selenium-report.html --self-contained-html
+
+      - name: Upload Selenium report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-report
+          path: reports/selenium-report.html
+          if-no-files-found: warn
+
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push frontend, backend and database images
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker compose push
+
+      - name: Create a local Kubernetes cluster
+        uses: helm/kind-action@v1
+
+      - name: Load locally built images into Kubernetes
+        run: |
+          kind load docker-image hamzainayat/student-registration-frontend:latest
+          kind load docker-image hamzainayat/student-registration-backend:latest
+          kind load docker-image hamzainayat/student-registration-database:latest
+
+      - name: Deploy to Kubernetes
+        run: |
+          kubectl apply -f kubernetes/all-in-one.yaml
+          kubectl rollout status deployment/database -n student-registration --timeout=180s
+          kubectl rollout status deployment/backend -n student-registration --timeout=180s
+          kubectl rollout status deployment/frontend -n student-registration --timeout=180s
+          kubectl get pods -n student-registration
+          kubectl get services -n student-registration
+
+      - name: Show service and container logs on failure
+        if: failure()
+        run: |
+          docker compose ps || true
+          docker compose logs --no-color || true
+          kubectl get all -n student-registration || true
+          kubectl get events -n student-registration --sort-by=.lastTimestamp || true
+
+      - name: Stop Docker Compose services
+        if: always()
+        run: docker compose down

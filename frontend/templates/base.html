@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Student Registration{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a id="home-link" class="brand" href="{{ url_for('index') }}">Student Registration</a>
+            {% if session.get('username') %}
+            <form class="logout-form" action="{{ url_for('logout') }}" method="post">
+                <button id="logout-button" class="button button-secondary" type="submit">Logout</button>
+            </form>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="page-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div id="flash-message-{{ loop.index }}" class="message message-{{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

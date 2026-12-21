@@ -1,0 +1,8 @@
+case,username,password,full_name,email,age,student_id,department
+valid_login,admin,Admin123!,,,,,
+incorrect_login,admin,WrongPassword!,,,,,
+valid_registration,,Student123!,Selenium Student,selenium.student@example.com,21,SEL-001,Computer Science
+invalid_email,,Student123!,Invalid Email Student,not-an-email,21,SEL-002,Software Engineering
+short_password,,short,Short Password Student,short.password@example.com,22,SEL-003,IT
+invalid_age,,Student123!,Invalid Age Student,invalid.age@example.com,15,SEL-004,Computer Science
+missing_department,,Student123!,No Department Student,no.department@example.com,23,SEL-005,

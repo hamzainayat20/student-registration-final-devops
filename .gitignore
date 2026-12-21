@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+students.db
+*.db-journal
+.env
+.env.*
+!.env.example
+.pytest_cache/
+se-metadata.json
+msedgedriver/
+screenshots/*.png
+reports/*.html
+reports/assets/
+logs/*.log

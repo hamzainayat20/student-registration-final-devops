@@ -1,0 +1,17 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.py[cod]
+*.db
+*.db-journal
+.env
+.pytest_cache
+logs
+reports
+screenshots
+pages
+tests
+test_data
+README.md

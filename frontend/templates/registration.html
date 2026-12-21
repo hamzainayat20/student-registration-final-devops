@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Register Student | Student Registration{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="registration-heading">
+    <div class="section-header">
+        <div>
+            <h1 id="registration-heading">Student Registration</h1>
+            <p class="intro">Enter the student's details below.</p>
+        </div>
+        <a id="back-dashboard-link" class="text-link" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+    </div>
+
+    {% if success_message %}
+    <div id="registration-success-message" class="message message-success" role="status">{{ success_message }}</div>
+    {% endif %}
+    {% if errors.get('form') %}
+    <div id="registration-form-error" class="message message-error" role="alert">{{ errors.form }}</div>
+    {% endif %}
+
+    <form id="registration-form" method="post" action="{{ url_for('register') }}" novalidate>
+        <div class="form-grid">
+            <div class="form-group full-span">
+                <label for="full-name-input">Full name</label>
+                <input id="full-name-input" name="full_name" type="text" value="{{ form_data.full_name }}" autocomplete="name" aria-describedby="full-name-error">
+                {% if errors.get('full_name') %}<p id="full-name-error" class="field-error" role="alert">{{ errors.full_name }}</p>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="email-input">Email</label>
+                <input id="email-input" name="email" type="text" value="{{ form_data.email }}" autocomplete="email" aria-describedby="email-error">
+                {% if errors.get('email') %}<p id="email-error" class="field-error" role="alert">{{ errors.email }}</p>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="password-input">Password</label>
+                <input id="password-input" name="password" type="password" autocomplete="new-password" aria-describedby="password-error">
+                {% if errors.get('password') %}<p id="password-error" class="field-error" role="alert">{{ errors.password }}</p>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="age-input">Age</label>
+                <input id="age-input" name="age" type="text" inputmode="numeric" value="{{ form_data.age }}" aria-describedby="age-error">
+                {% if errors.get('age') %}<p id="age-error" class="field-error" role="alert">{{ errors.age }}</p>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="student-id-input">Student ID</label>
+                <input id="student-id-input" name="student_id" type="text" value="{{ form_data.student_id }}" aria-describedby="student-id-error">
+                {% if errors.get('student_id') %}<p id="student-id-error" class="field-error" role="alert">{{ errors.student_id }}</p>{% endif %}
+            </div>
+
+            <div class="form-group full-span">
+                <label for="department-select">Department</label>
+                <select id="department-select" name="department" aria-describedby="department-error">
+                    <option value="">Select a department</option>
+                    {% for department in departments %}
+                    <option value="{{ department }}" {% if form_data.department == department %}selected{% endif %}>{{ department }}</option>
+                    {% endfor %}
+                </select>
+                {% if errors.get('department') %}<p id="department-error" class="field-error" role="alert">{{ errors.department }}</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="button-row">
+            <button id="register-button" class="button button-primary" type="submit">Register</button>
+            <button id="reset-button" class="button button-secondary" type="reset">Reset</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById("reset-button").addEventListener("click", function () {
+        window.setTimeout(function () {
+            document.getElementById("registration-form").reset();
+            document.querySelectorAll(".field-error, #registration-form-error, #registration-success-message")
+                .forEach(function (message) { message.hidden = true; });
+            document.getElementById("full-name-input").focus();
+        }, 0);
+    });
+</script>
+{% endblock %}

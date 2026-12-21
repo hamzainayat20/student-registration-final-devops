@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Student Registration{% endblock %}
+
+{% block content %}
+<section class="page-heading" aria-labelledby="dashboard-heading">
+    <div>
+        <h1 id="dashboard-heading">Dashboard</h1>
+        <p id="welcome-message">Welcome, {{ session.get('username') }}.</p>
+    </div>
+    <a id="register-page-link" class="button button-primary" href="{{ url_for('register') }}">Register a student</a>
+</section>
+
+<section class="card table-card" aria-labelledby="students-heading">
+    <h2 id="students-heading">Saved students</h2>
+    {% if api_error %}
+    <div id="backend-api-error" class="message message-error" role="alert">{{ api_error }}</div>
+    {% elif students %}
+    <div class="table-wrapper">
+        <table id="students-table">
+            <thead>
+                <tr>
+                    <th scope="col">Full name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Age</th>
+                    <th scope="col">Student ID</th>
+                    <th scope="col">Department</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr id="student-row-{{ loop.index }}">
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>{{ student.age }}</td>
+                    <td>{{ student.student_id }}</td>
+                    <td>{{ student.department }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p id="empty-students-message" class="empty-state">No students have been registered yet.</p>
+    {% endif %}
+</section>
+{% endblock %}
